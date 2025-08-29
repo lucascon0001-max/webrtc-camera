@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8">
+    <title>Emissor PeerJS</title>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+
+<body>
+    <h2>Transmitindo câmera</h2>
+    <p>Meu ID: <span id="myId"></span></p>
+    <p>Compartilhe este ID com quem vai assistir.</p>
+    <video id="localVideo" autoplay playsinline muted></video>
+
+    <script>
+        const localVideo = document.getElementById("localVideo");
+        const myIdEl = document.getElementById("myId");
+
+        // cria peer com ID automático no servidor PeerJS Cloud
+        const peer = new Peer();
+
+        peer.on("open", id => {
+            myIdEl.textContent = id;
+        });
+
+        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+            .then(stream => {
+                localVideo.srcObject = stream;
+
+                // espera alguém conectar
+                peer.on("call", call => {
+                    call.answer(stream); // envia minha câmera
+                });
+            });
+    </script>
+</body>
+
+</html>
